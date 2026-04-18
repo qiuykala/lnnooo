@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لعبة الصور</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:Arial;
+  background:linear-gradient(135deg,#ffd1dc,#e6c6ff);
+  text-align:center;
+}
+
+#startScreen{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  font-size:22px;
+  height:100vh;
+  background:linear-gradient(135deg,#fff0f6,#f3e8ff);
+  color:#6a1b9a;
+}
+
+button{
+  padding:12px 25px;
+  font-size:18px;
+  margin-top:20px;
+  border:none;
+  border-radius:15px;
+  background:linear-gradient(135deg,#ff7eb9,#8e44ad);
+  color:white;
+  cursor:pointer;
+}
+
+#game{display:none;}
+
+#player{
+  position:absolute;
+  bottom:20px;
+  width:90px;
+  height:90px;
+  background:url('s.jpeg') center/cover;
+  border-radius:50%;
+  box-shadow:0 0 15px rgba(255,105,180,0.6);
+}
+
+.fall{
+  position:absolute;
+  width:70px;
+  height:70px;
+  background-size:cover;
+  border-radius:15px;
+  box-shadow:0 5px 10px rgba(0,0,0,0.2);
+}
+
+#score,#time{
+  position:absolute;
+  top:10px;
+  font-size:25px;
+  font-weight:bold;
+  color:#7b1fa2;
+}
+
+#score{right:20px;}
+#time{left:20px;}
+
+#endScreen{
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  height:100vh;
+  background:linear-gradient(135deg,#ffe4f2,#ead7ff);
+}
+
+#endScreen img{
+  width:260px;
+  border-radius:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="startScreen">
+  <div>
+    عليك التقاط <b>10 صور</b> للفوز 🤍
+  </div>
+  <button onclick="startGame()">ابدئي</button>
+</div>
+
+<div id="game">
+  <div id="score">0</div>
+  <div id="time">20</div>
+  <div id="player"></div>
+</div>
+
+<div id="endScreen">
+  <img id="resultImg">
+</div>
+
+<audio id="music" src="music.mp3" loop></audio>
+
+<script>
+let score=0;
+let time=20;
+let game=document.getElementById("game");
+let player=document.getElementById("player");
+
+document.addEventListener("mousemove",(e)=>{
+  player.style.left=(e.clientX-45)+"px";
+});
+
+function startGame(){
+  document.getElementById("startScreen").style.display="none";
+  game.style.display="block";
+
+  document.getElementById("music").play();
+
+  runGame();
+}
+
+function createImg(){
+  let img=document.createElement("div");
+  img.classList.add("fall");
+
+  let rand=Math.random()>0.5 ? "w.jfif" : "s.jfif";
+  img.style.backgroundImage=`url('${rand}')`;
+
+  img.style.left=Math.random()*(window.innerWidth-70)+"px";
+  img.style.top="-80px";
+
+  game.appendChild(img);
+
+  let fall=setInterval(()=>{
+    img.style.top=(img.offsetTop+5)+"px";
+
+    let px=player.offsetLeft;
+    let py=player.offsetTop;
+
+    if(img.offsetTop+70>py &&
+       img.offsetLeft+70>px &&
+       img.offsetLeft<px+90){
+      score++;
+      document.getElementById("score").innerText=score;
+      img.remove();
+      clearInterval(fall);
+    }
+
+    if(img.offsetTop>window.innerHeight){
+      img.remove();
+      clearInterval(fall);
+    }
+
+  },20);
+}
+
+function runGame(){
+  let drop=setInterval(createImg,450);
+
+  let timer=setInterval(()=>{
+    time--;
+    document.getElementById("time").innerText=time;
+
+    if(time<=0){
+      clearInterval(drop);
+      clearInterval(timer);
+      endGame();
+    }
+  },1000);
+}
+
+function endGame(){
+  game.style.display="none";
+  document.getElementById("endScreen").style.display="flex";
+
+  let img=document.getElementById("resultImg");
+
+  if(score>=10){
+    img.src="h.jfif";
+  }else{
+    img.src="b.jfif";
+  }
+
+  document.getElementById("music").pause();
+}
+</script>
+
+</body>
+</html>
